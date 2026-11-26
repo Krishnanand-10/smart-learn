@@ -40,22 +40,32 @@ To make studying effortless and interactive. Smart Learn lets you bring your lea
 ---
 
 ## 💻 Tech Stack
-- **Framework**: Next.js (App Router)
-- **Styling**: Vanilla CSS (Dark Mode, Glassmorphism, CSS Animations)
+- **Framework**: Next.js 14 (App Router)
+- **Authentication**: NextAuth.js (Google OAuth + Prisma Adapter)
+- **Database**: Prisma ORM (PostgreSQL in production / SQLite locally)
+- **Styling**: Vanilla CSS (Light & Dark Mode, Glassmorphism, CSS Animations)
 - **Icons**: Lucide React
-- **AI**: OpenAI API — `gpt-4o-mini` (chat, quiz & flashcard generation)
+- **AI**: Google Gemini API (`gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` with automatic fallback)
 
 ---
 
 ## 🚀 Getting Started
 
-Install dependencies:
+1. Install dependencies:
 
 ```bash
 npm install
 ```
 
-Run the development server:
+2. Configure environment variables by copying `.env.example` to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in your `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `NEXTAUTH_SECRET`, and `DATABASE_URL` (leave `DATABASE_URL` unset or `file:./prisma/dev.db` for local SQLite).
+
+3. Run the development server:
 
 ```bash
 npm run dev
