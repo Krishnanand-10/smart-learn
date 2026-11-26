@@ -177,7 +177,7 @@ export default function SummaryViewer({ data, isAlreadySaved = false }) {
               Conclusion
             </strong>
             <span style={{ color: '#ffffff', fontSize: '1.1rem', fontStyle: 'italic', lineHeight: 1.5 }}>
-              "{data.conclusion}"
+              &ldquo;{data.conclusion}&rdquo;
             </span>
           </div>
         )}

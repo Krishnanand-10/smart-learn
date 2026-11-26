@@ -25,7 +25,7 @@ const getErrorMessage = (error) => {
 
 export default function Home() {
   const features = [
-    { title: 'OpenAI', desc: 'Driven by industry-leading LLMs to guarantee precise, hallucination-free studying.', icon: Sparkles, color: '#06b6d4' },
+    { title: 'Gemini AI', desc: 'Driven by Google Gemini models to guarantee precise, hallucination-free studying.', icon: Sparkles, color: '#06b6d4' },
     { title: 'AI Tutor Chatbots', desc: 'Engage with an intelligent assistant that understands your uploaded course material deeply.', icon: MessageCircle, color: '#8b5cf6' },
     { title: 'Flashcards', desc: 'Automatically generate high-yield flashcards to harness the power of active recall.', icon: CreditCard, color: '#f59e0b' },
     { title: 'Quizzes', desc: 'Test your understanding with multiple-choice questions tailored to your weakest points.', icon: ClipboardList, color: '#10b981' },
@@ -179,7 +179,7 @@ export default function Home() {
           </h1>
           
           <p style={{ fontSize: '1.1rem', color: '#a1a1aa', maxWidth: '650px', margin: '0 auto 2.5rem', lineHeight: 1.6 }}>
-            We harness the power of artificial intelligence to help improve students' critical thinking skills with AI, rather than replace those skills.
+            We harness the power of artificial intelligence to help improve students&apos; critical thinking skills with AI, rather than replace those skills.
           </p>
 
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>

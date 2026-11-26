@@ -16,6 +16,9 @@ export default function QuizViewer({ questions, onRestart, isAlreadySaved = fals
     return {};
   });
   const [isSubmitted, setIsSubmitted] = useState(isReviewMode);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(isAlreadySaved || !!questions?.id);
+  const [saveError, setSaveError] = useState(null);
 
   // If no questions are provided somehow
   if (!questions || questions.length === 0) {
@@ -54,10 +57,6 @@ export default function QuizViewer({ questions, onRestart, isAlreadySaved = fals
     });
     return correct;
   };
-
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(isAlreadySaved || !!questions.id);
-  const [saveError, setSaveError] = useState(null);
 
   const handleSave = async () => {
     setSaving(true);
@@ -110,7 +109,7 @@ export default function QuizViewer({ questions, onRestart, isAlreadySaved = fals
             {score} / {questions.length}
           </div>
           <p style={{ color: '#a1a1aa', fontSize: '1rem' }}>
-            You scored {percentage}%. Let's review your answers below.
+            You scored {percentage}%. Let&apos;s review your answers below.
           </p>
         </div>
  
