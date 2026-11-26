@@ -6,6 +6,11 @@ import { callGemini } from '@/lib/gemini';
 
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
     const { prompt, questionCount } = await request.json();
 
     if (!prompt) {
@@ -37,7 +42,7 @@ export async function POST(request) {
     let parsed;
     try {
       parsed = JSON.parse(cleaned);
-      // Fallback extraction in case OpenAI uses capitalized keys or different wrappers
+      // Fallback extraction in case Gemini uses capitalized keys or different wrappers
       if (!Array.isArray(parsed)) {
         parsed = parsed.flashcards || parsed.Flashcards || parsed.cards || parsed.Cards || Object.values(parsed)[0];
       }
@@ -49,23 +54,20 @@ export async function POST(request) {
       throw new Error('AI returned an unexpected object structure: ' + raw);
     }
 
-    // Auto-save to Supabase if user is logged in
+    // Auto-save to database for authenticated user
     let savedId = null;
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      try {
-        const newFlashcardSet = await prisma.flashcardSet.create({
-          data: {
-            userId: session.user.id,
-            title: `Flashcards on ${new Date().toLocaleDateString()}`,
-            prompt: prompt ? prompt.substring(0, 500) : '',
-            cardsJson: JSON.stringify(parsed),
-          },
-        });
-        savedId = newFlashcardSet.id;
-      } catch (saveErr) {
-        console.error('Failed to auto-save generated flashcard set:', saveErr);
-      }
+    try {
+      const newFlashcardSet = await prisma.flashcardSet.create({
+        data: {
+          userId: session.user.id,
+          title: `Flashcards on ${new Date().toLocaleDateString()}`,
+          prompt: prompt ? prompt.substring(0, 500) : '',
+          cardsJson: JSON.stringify(parsed),
+        },
+      });
+      savedId = newFlashcardSet.id;
+    } catch (saveErr) {
+      console.error('Failed to auto-save generated flashcard set:', saveErr);
     }
 
     return NextResponse.json({ cards: parsed, id: savedId });

@@ -6,6 +6,11 @@ import { callGemini } from '@/lib/gemini';
 
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
     const { prompt, questionCount = 5 } = await request.json();
 
     if (!prompt) {
@@ -43,23 +48,20 @@ export async function POST(request) {
 
     if (!Array.isArray(parsed)) throw new Error('Invalid format returned by AI: ' + raw);
 
-    // Auto-save to Supabase if user is logged in
+    // Auto-save to database for authenticated user
     let savedId = null;
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      try {
-        const newQuiz = await prisma.quiz.create({
-          data: {
-            userId: session.user.id,
-            title: `Quiz on ${new Date().toLocaleDateString()}`,
-            prompt: prompt ? prompt.substring(0, 500) : '',
-            questionsJson: JSON.stringify(parsed),
-          },
-        });
-        savedId = newQuiz.id;
-      } catch (saveErr) {
-        console.error('Failed to auto-save generated quiz:', saveErr);
-      }
+    try {
+      const newQuiz = await prisma.quiz.create({
+        data: {
+          userId: session.user.id,
+          title: `Quiz on ${new Date().toLocaleDateString()}`,
+          prompt: prompt ? prompt.substring(0, 500) : '',
+          questionsJson: JSON.stringify(parsed),
+        },
+      });
+      savedId = newQuiz.id;
+    } catch (saveErr) {
+      console.error('Failed to auto-save generated quiz:', saveErr);
     }
 
     return NextResponse.json({ data: parsed, id: savedId });

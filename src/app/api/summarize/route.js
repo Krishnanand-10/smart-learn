@@ -6,6 +6,11 @@ import { callGemini } from '@/lib/gemini';
 
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
     const { prompt } = await request.json();
 
     if (!prompt) {
@@ -42,25 +47,22 @@ export async function POST(request) {
       throw new Error('Invalid format returned by AI: missing required structure.');
     }
 
-    // Auto-save to Supabase if user is logged in
+    // Auto-save to database for authenticated user
     let savedId = null;
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      try {
-        const newSummary = await prisma.summary.create({
-          data: {
-            userId: session.user.id,
-            title: parsed.title || 'Generated Summary',
-            prompt: prompt ? prompt.substring(0, 500) : '',
-            executiveSummary: parsed.executiveSummary || '',
-            keyPointsJson: JSON.stringify(parsed.keyPoints || []),
-            conclusion: parsed.conclusion || '',
-          },
-        });
-        savedId = newSummary.id;
-      } catch (saveErr) {
-        console.error('Failed to auto-save generated summary:', saveErr);
-      }
+    try {
+      const newSummary = await prisma.summary.create({
+        data: {
+          userId: session.user.id,
+          title: parsed.title || 'Generated Summary',
+          prompt: prompt ? prompt.substring(0, 500) : '',
+          executiveSummary: parsed.executiveSummary || '',
+          keyPointsJson: JSON.stringify(parsed.keyPoints || []),
+          conclusion: parsed.conclusion || '',
+        },
+      });
+      savedId = newSummary.id;
+    } catch (saveErr) {
+      console.error('Failed to auto-save generated summary:', saveErr);
     }
 
     return NextResponse.json({ data: parsed, id: savedId });

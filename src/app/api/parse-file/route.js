@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { createRequire } from 'module';
 import { callGemini } from '@/lib/gemini';
 const require = createRequire(import.meta.url);
@@ -7,6 +9,11 @@ const { PDFParse } = require('pdf-parse');
 
 export async function POST(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
     const formData = await request.formData();
     const file = formData.get('file');
 
@@ -32,7 +39,7 @@ export async function POST(request) {
       return NextResponse.json({ text: parsedPdf.text || '' });
     }
 
-    // 3. Handle Audio & Video files (Whisper API)
+    // 3. Handle Audio & Video files (Gemini API)
     const isAudio = fileType.startsWith('audio/') || 
                     fileName.endsWith('.mp3') || 
                     fileName.endsWith('.wav') || 

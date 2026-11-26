@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma),
-  debug: true,
+  debug: process.env.NODE_ENV === 'development',
   session: {
     strategy: 'jwt',
   },
