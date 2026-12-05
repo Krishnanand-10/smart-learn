@@ -30,7 +30,24 @@ export default function GenerationForm({ title, subtitle, resourceName, apiEndpo
       if (activeTab === 'subject' && subjectText.trim()) {
         prompt = `Generate a ${questionCount}-question ${resourceName} based on the following topic/subject: ${subjectText}`;
       } else if (activeTab === 'link' && linkUrl.trim()) {
-        prompt = `Generate a ${questionCount}-question ${resourceName} based on the contents behind this URL: ${linkUrl}`;
+        const fetchRes = await fetch('/api/fetch-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: linkUrl.trim() }),
+        });
+
+        const fetchData = await fetchRes.json();
+        if (!fetchRes.ok) {
+          throw new Error(fetchData.error || 'Failed to fetch content from URL.');
+        }
+
+        const urlText = fetchData.text || '';
+        if (!urlText.trim()) {
+          throw new Error('The linked page did not contain any extractable text.');
+        }
+        fileTextContent = urlText;
+
+        prompt = `Generate a ${questionCount}-question ${resourceName} based on the following content extracted from "${linkUrl.trim()}":\n\n${urlText.substring(0, 15000)}`;
       } else if (activeTab === 'upload' && file) {
         const uploadFormData = new FormData();
         uploadFormData.append('file', file);
@@ -99,7 +116,8 @@ export default function GenerationForm({ title, subtitle, resourceName, apiEndpo
         localStorage.setItem('smartLearn_content', JSON.stringify({
           type: 'link',
           url: linkUrl,
-          name: linkUrl
+          name: linkUrl,
+          text: fileTextContent
         }));
       }
       
