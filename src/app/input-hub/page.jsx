@@ -26,8 +26,8 @@ export default function InputHubPage() {
             style={{
               marginTop: '3rem',
               background: 'transparent',
-              color: '#a1a1aa',
-              border: '1px solid #333336',
+              color: 'var(--text-subtle)',
+              border: '1px solid var(--border-color)',
               padding: '0.75rem 1.5rem',
               borderRadius: '8px',
               cursor: 'pointer',
@@ -35,12 +35,12 @@ export default function InputHubPage() {
               transition: 'all 0.2s'
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.color = '#ffffff';
-              e.currentTarget.style.borderColor = '#52525b';
+              e.currentTarget.style.color = 'var(--text-highlight)';
+              e.currentTarget.style.borderColor = 'var(--accent-color)';
             }}
             onMouseLeave={e => {
-              e.currentTarget.style.color = '#a1a1aa';
-              e.currentTarget.style.borderColor = '#333336';
+              e.currentTarget.style.color = 'var(--text-subtle)';
+              e.currentTarget.style.borderColor = 'var(--border-color)';
             }}
           >
             Summarize Another Topic
