@@ -7,6 +7,7 @@ export const config = {
     "/flashcards/:path*", 
     "/chat/:path*", 
     "/quiz/:path*", 
-    "/input-hub/:path*"
+    "/input-hub/:path*",
+    "/library/:path*"
   ] 
 }
